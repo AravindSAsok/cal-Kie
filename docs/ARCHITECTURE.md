@@ -82,3 +82,11 @@ Exercise GIFs are queued after a workout renders and processed one at a time in 
 - UI matching randomly chooses among equally relevant candidates and displays provider/source links where available.
 - FIRECRAWL_API_KEY is optional, server-side only, and must never be exposed to browser code.
 - Search results are third-party assets: source links do not grant reuse rights. Verify each asset's licence and hotlink terms before commercial use.
+
+
+## Two-week routine progression — 2026-11-30
+
+- The home routine remains a fixed 14-entry client-side schedule. `calkie.routine.day` stores the current zero-based routine position; `calkie.routine.selected-date` stores the local calendar date on which that position is anchored.
+- On startup, the client advances the position by the difference between today's local date and the stored date, modulo 14. It then stores today's date, so repeated loads on the same date are stable and skipped days are caught up.
+- First-time visitors start at the Week 1 entry matching the local weekday. Manual week/day changes reset the anchor date. A legacy saved day without a date is preserved and anchored to the upgrade date.
+- This is browser-local convenience state; it does not require an account, MongoDB, cron or a server endpoint.

@@ -112,3 +112,13 @@ For detailed code history, inspect https://github.com/AravindSAsok/cal-Kie/commi
 - Home and workout-builder smoke tests returned HTTP 200.
 - Firecrawl image API smoke tests for dumbbell lateral raise, push-ups and face pulls returned HTTP 200 with GIF candidates; invalid short query returned HTTP 400.
 - Firecrawl worked without an API key in the test. npm run check, interactive browser rendering and source-specific licensing checks remain pending.
+
+
+## 2026-11-30 — Calendar-aware two-week routine progression
+
+- The hardcoded two-week routine now defaults first-time visitors to the current weekday in Week 1 (Monday through Sunday).
+- The selected routine day is anchored to the user's local calendar date. On a later date, the app advances by the number of whole local calendar days elapsed, including days when the app was closed.
+- Progression wraps continuously from Week 2 Sunday to Week 1 Monday. Reloading multiple times on the same date does not advance again.
+- Manually changing the week or day resets the progression anchor to today. Existing saved day selections are preserved on first upgrade and anchored to the upgrade date because older storage did not record a date.
+- No routine content, GIF behavior, API, account, database or styling changes.
+- GitHub source edits were made directly on main. Local npm checks and browser tests were not available in this GitHub-only session; verify the Vercel build and test date transitions after deployment.

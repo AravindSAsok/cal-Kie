@@ -135,3 +135,14 @@ Do not claim cloud authentication/persistence passed until deployed MongoDB conn
 - Smoke tests passed: Home and /workout-builder return HTTP 200; API queries for dumbbell lateral raise, push-ups and face pulls return HTTP 200 and Firecrawl results; short invalid query returns HTTP 400.
 - Firecrawl worked without FIRECRAWL_API_KEY in this test; add a server-side key only if needed for higher limits.
 - Still pending: npm run check, visual browser testing at mobile/desktop sizes and light/dark themes, image load checks across providers, and licence/hotlink review for each source. Do not claim full visual QA or commercial media clearance.
+
+
+## Calendar-aware two-week routine progression — 2026-11-30
+
+- Source: `src/scripts/two-week-routine.ts`.
+- First-time visitors default to the current weekday in Week 1. The app stores the selected day and local date, then advances by whole calendar days on later opens.
+- Cycle: Week 1 Monday–Sunday → Week 2 Monday–Sunday → repeat. Same-day refreshes do not advance; skipped days are caught up; manual selection resets the anchor date.
+- Existing legacy day selection is preserved on first upgrade and anchored to that date because no historical date exists.
+- No changes to workout data, GIF features, APIs, database or styling.
+- Latest feature commits: `37a3bb5` (progression) and `274b64c` (date validation correction). Both are on main.
+- Checks not run in this GitHub-only session: `npm run check`, `npm run build`, and browser testing. Next: verify deployment and test same-day reload, one-day advance, multi-day catch-up, manual selection, and both week wrap boundaries.

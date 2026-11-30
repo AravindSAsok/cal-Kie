@@ -68,3 +68,11 @@ Keep the MVP focused. Do not expand scope until the MongoDB-only release is veri
 - [x] Verify Vercel production deployment and Firecrawl API behavior without an API key (HTTP 200 for three exercise searches; invalid short query HTTP 400).
 - [ ] Test Firecrawl API with a configured API key and rate-limit fallback.
 - [ ] Review source-specific reuse licences and hotlink policies before commercial distribution.
+
+
+## Phase 8 — Calendar-aware routine progression
+- [x] Default first-time visitors to the current weekday in Week 1.
+- [x] Advance by elapsed local calendar days, including days the app was closed.
+- [x] Wrap Week 2 Sunday to Week 1 Monday and prevent same-day refresh advancement.
+- [x] Keep manual week/day selection and reset its progression anchor.
+- [ ] Run type-check/build and verify mobile/desktop browser behavior after deployment.

@@ -125,3 +125,12 @@ Sequential ExerciseDB GIF preloading is implemented in `src/scripts/workouts.ts`
 - Production smoke tests: / and /workout-builder returned HTTP 200; /api/exercises?search=dumbbell lateral raise, push-ups and face pulls returned HTTP 200 with Firecrawl image results; a one-character query returned HTTP 400 as expected.
 - Firecrawl image search worked without FIRECRAWL_API_KEY in this smoke test. Add the key server-side only if higher rate limits are needed.
 - npm run check and interactive visual/browser testing have not been run. Source-specific image reuse rights remain unverified.
+
+
+## Calendar-aware routine progression — 2026-11-30
+
+- Implemented in `src/scripts/two-week-routine.ts`: first-time visitors start on today's weekday in Week 1; returning visitors advance by elapsed local calendar days.
+- The 14-day cycle repeats from Week 2 Sunday to Week 1 Monday. Same-day reloads are stable; manual week/day selection becomes the new anchor.
+- Legacy saved selections are retained and anchored to the first visit after this update, since the old key did not include a selection date.
+- No workout content, APIs, database schema, custom GIFs or UI styling changed.
+- Verification status: source changes committed to main; npm type-check/build and interactive browser checks were not run in this GitHub-only session. Verify the Vercel deployment and weekday/week-boundary scenarios before marking production-ready.
