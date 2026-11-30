@@ -106,8 +106,34 @@ if(root&&week&&day&&content){
   const dance=d.focus.startsWith("DANCE"),rest=d.focus.startsWith("REST");
   contentRoot.innerHTML='<div class="routine-day-heading"><div><p class="eyebrow">WEEK '+d.week+' · '+d.day.toUpperCase()+'</p><h3>'+esc(d.focus)+'</h3></div><span class="routine-note">'+(dance?"Choose a dance session you enjoy; warm up and adjust intensity.":rest?"Take a full rest day, easy walk or gentle mobility.":"Use controlled reps and leave 1–2 reps in reserve.")+'</span></div>'+(dance?'<div class="routine-special"><strong>Dance day</strong><p>Cardio and coordination. Hydrate and enjoy the session.</p></div>':rest?'<div class="routine-special"><strong>Recovery is part of progress.</strong><p>Rest, walk lightly or do gentle mobility.</p></div>':groups)+(d.day==="Saturday"?'<p class="routine-note routine-reminder">Keep Saturday moderate because dance is also scheduled. Do not take every set to failure.</p>':"");
  }
- weekControl.addEventListener("change",()=>{current=(Number(weekControl.value)-1)*7+current%7;localStorage.setItem("calkie.routine.day",String(current));render();});
- dayControl.addEventListener("change",()=>{current=(Number(weekControl.value)-1)*7+Number(dayControl.value);localStorage.setItem("calkie.routine.day",String(current));render();});
+ const routineDayStorageKey="calkie.routine.day";
+ const routineDateStorageKey="calkie.routine.selected-date";
+ function localDateKey(date:Date){
+  const year=date.getFullYear(),month=String(date.getMonth()+1).padStart(2,"0"),dayNumber=String(date.getDate()).padStart(2,"0");
+  return year+"-"+month+"-"+dayNumber;
+ }
+ function dateOrdinal(dateKey:string):number|null{
+  const match=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(dateKey);
+  if(!match)return null;
+  const year=Number(match[1]),month=Number(match[2]),dayNumber=Number(match[3]);
+  const date=new Date(year,month-1,dayNumber);
+  if(date.getFullYear()!==year||date.getMonth()!==month-1||date.getDate()!==dayNumber)return null;
+  return Math.floor(Date.UTC(year,month-1,dayNumber)/86400000);
+ }
+ function saveRoutineSelection(){
+  localStorage.setItem(routineDayStorageKey,String(current));
+  localStorage.setItem(routineDateStorageKey,localDateKey(new Date()));
+ }
+ weekControl.addEventListener("change",()=>{
+  current=(Number(weekControl.value)-1)*7+current%7;
+  saveRoutineSelection();
+  render();
+ });
+ dayControl.addEventListener("change",()=>{
+  current=(Number(weekControl.value)-1)*7+Number(dayControl.value);
+  saveRoutineSelection();
+  render();
+ });
  contentRoot.addEventListener("click",async(event:MouseEvent)=>{
   const target=event.target;if(!(target instanceof Element))return;
   const customOpen=target.closest<HTMLButtonElement>("[data-custom-open]");
@@ -177,5 +203,24 @@ if(root&&week&&day&&content){
    h.dataset.ready="true";
   }
  });
- const saved=Number(localStorage.getItem("calkie.routine.day"));current=Number.isInteger(saved)&&saved>=0&&saved<14?saved:0;render();
+ const today=localDateKey(new Date());
+ const savedValue=localStorage.getItem(routineDayStorageKey);
+ const saved=Number(savedValue);
+ const savedIsValid=savedValue!==null&&Number.isInteger(saved)&&saved>=0&&saved<14;
+ if(savedIsValid){
+  current=saved;
+  const savedDate=localStorage.getItem(routineDateStorageKey);
+  const startOrdinal=savedDate?dateOrdinal(savedDate):null;
+  const todayOrdinal=dateOrdinal(today);
+  if(startOrdinal!==null&&todayOrdinal!==null&&todayOrdinal>=startOrdinal){
+   current=(current+(todayOrdinal-startOrdinal))%14;
+  }
+ }else{
+  // Week 1 follows the current Monday-to-Sunday calendar week for a first-time visitor.
+  current=(new Date().getDay()+6)%7;
+ }
+ // Save today's position so reloads never advance more than once per calendar day.
+ localStorage.setItem(routineDayStorageKey,String(current));
+ localStorage.setItem(routineDateStorageKey,today);
+ render();
 }
